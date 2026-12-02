@@ -51,9 +51,10 @@ const EMPTY_STATUS: AppStatus = {
   shopReady: false,
 };
 
-/// 直链加速总开关（产品决策）：false = 功能暂不启用（启动/停止禁用、SSH 凭据为占位），
-/// 确认上线时改 true 并恢复 secrets.rs / tunnel.rs / secrets.enc 的真实凭据。
-const TURBO_ENABLED = true;
+/// 直链加速总开关（产品决策）：false = 完全隐藏（任何身份都不渲染整卡，也不订阅隧道状态），
+/// 组件/文案/样式全部保留待启用。改回 true 即恢复为「仅 svip 分组可见」的原行为，
+/// 同时需确认 secrets.rs / tunnel.rs / secrets.enc 的真实凭据就绪。
+const TURBO_ENABLED: boolean = false;
 
 /// 统一取错误文案（Tauri 命令错误可能是字符串或 {message} 对象）。
 function toMessage(e: unknown): string {
@@ -160,6 +161,8 @@ export default function App() {
   const [tunnelError, setTunnelError] = useState<string | null>(null);
 
   useEffect(() => {
+    // 功能关闭时完全不碰隧道：不拉状态、不订阅事件（代码保留，开关打开即恢复）
+    if (!TURBO_ENABLED) return;
     invokeCommand<TunnelStatus>('tunnel.status', {}).then(setTunnel).catch(() => {});
     let disposed = false;
     let off: (() => void) | undefined;
@@ -343,8 +346,8 @@ export default function App() {
         >
           QQ:237525313
         </button>
-        {/* 直链加速仅对 SVIP 分组可见：非会员不渲染整卡（避免"看得到点不了"的打扰） */}
-        {(auth?.group ?? '') === 'svip' && (
+        {/* 直链加速：开关关闭时任何身份（含 svip）都不渲染整卡；代码保留，改 TURBO_ENABLED 即恢复 */}
+        {TURBO_ENABLED && (auth?.group ?? '') === 'svip' && (
           <TurboCard tunnel={tunnel} group={auth?.group ?? null} onStart={startTunnel} onStop={stopTunnel} error={tunnelError} />
         )}
         <nav className="sidebar__nav" style={{ paddingBottom: 'var(--space-3)' }}>{renderNav(BOTTOM_NAV)}</nav>
