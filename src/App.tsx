@@ -56,6 +56,9 @@ const EMPTY_STATUS: AppStatus = {
 /// 同时需确认 secrets.rs / tunnel.rs / secrets.enc 的真实凭据就绪。
 const TURBO_ENABLED: boolean = false;
 
+/// 客服 QQ：铭牌显示文案在 i18n，这里只存号码供点击复制用（避免与显示文案两处维护）。
+const QQ_NUMBER = '987321288';
+
 /// 统一取错误文案（Tauri 命令错误可能是字符串或 {message} 对象）。
 function toMessage(e: unknown): string {
   if (typeof e === 'string') return e;
@@ -342,9 +345,10 @@ export default function App() {
           type="button"
           className="sidebar__qq"
           title={t('sidebar.qqCopyHint')}
-          onClick={() => navigator.clipboard.writeText('237525313').catch(() => {})}
+          onClick={() => navigator.clipboard.writeText(QQ_NUMBER).catch(() => {})}
         >
-          QQ:237525313
+          <span className="sidebar__qq-num">{t('sidebar.qqLabel')}</span>
+          <span className="sidebar__qq-tip">{t('sidebar.qqResetHint')}</span>
         </button>
         {/* 直链加速：开关关闭时任何身份（含 svip）都不渲染整卡；代码保留，改 TURBO_ENABLED 即恢复 */}
         {TURBO_ENABLED && (auth?.group ?? '') === 'svip' && (

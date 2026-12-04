@@ -2,6 +2,8 @@
 export const zhExtra = {
   sidebar: {
     qqCopyHint: '点击复制 QQ 号',
+    qqLabel: 'QQ：987321288',
+    qqResetHint: '【可找群主重置一次试用卡】',
   },
   configExtra: {
     tabDsh: 'DeepSeek Harness',
@@ -101,10 +103,10 @@ export const zhExtra = {
     trialPrice: '$0.01',
     trialCta: '去兑换激活',
     trialNote: '请通过活动页面获取兑换码，在「兑换」页核销即可激活 24 小时订阅',
-    trialFeatures: '500 积分 ≈ 1 亿 token\n全系列模型可用\n限购 1 次 · 24 小时有效',
-    feat7: '1500 积分 ≈ 3 亿 token\n全系列模型可用 · 满血高速\n7 天有效',
-    feat8: '10000 积分 ≈ 20 亿 token\n全系列模型可用\n30 天有效 · 满血高速',
-    feat9: 'GLM / DeepSeek 全系不限量\n24 小时有效 · 满血高速',
+    trialFeatures: '约 1 亿 token（可找群主重置）\nDeepSeek 模型可用\n限购 1 次 · 24 小时有效',
+    feat7: '约 3 亿 token\nDeepSeek 模型可用\n7 天有效 · 满血高速',
+    feat8: '约 20 亿 token\nDeepSeek 模型可用\n30 天有效 · 满血高速',
+    feat9: 'DeepSeek 全系不限量\n24 小时有效，默认 2 并发\n满血高速',
     recommend: '推荐',
     buying: '下单中…',
     buyDone: '购买成功，已自动发货兑换码：',
