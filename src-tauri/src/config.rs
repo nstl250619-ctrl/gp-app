@@ -94,6 +94,12 @@ pub const DSH_PATCH_FILE: &str = "profiles/desktop/cordis.patch.yml";
 pub const DSH_CREDENTIALS_FILE: &str = ".credentials.yaml";
 pub const DSH_DIR_ENV: &str = "DSH_HOME";
 
+/// ZCode 配置根（默认 ~/.zcode）。供应商配置在 `v2/provider_config.json`，
+/// 与 candidate_paths 的 join(file) 模型不同（多一层子目录）。
+pub const ZCODE_DIR_ENV: &str = "ZCODE_HOME";
+pub const ZCODE_CONFIG_SUBDIR: &str = "v2";
+pub const ZCODE_PROVIDER_FILE: &str = "provider_config.json";
+
 // ⚠️ Unix-only。Windows 上 0o600 无效，须用 ACL（icacls）收紧，见 fs_atomic::secure_permissions。
 #[cfg(unix)]
 pub const CONFIG_FILE_MODE: u32 = 0o600;
@@ -182,6 +188,30 @@ pub fn openclaw_candidate_paths() -> Vec<PathBuf> {
 /// Hermes：$HERMES_CONFIG_DIR/config.yaml → ~/.hermes/config.yaml。
 pub fn hermes_candidate_paths() -> Vec<PathBuf> {
     candidate_paths(HERMES_DIR_ENV, ".hermes", HERMES_CONFIG_FILE)
+}
+
+/// ZCode：$ZCODE_HOME/v2/provider_config.json → ~/.zcode/v2/provider_config.json。
+/// 注意 ZCode 把供应商配置放在 `v2/` 子目录，与 candidate_paths 的 join(file) 模型不同。
+pub fn zcode_candidate_paths() -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if let Ok(dir) = std::env::var(ZCODE_DIR_ENV) {
+        let dir = dir.trim().to_string();
+        if !dir.is_empty() {
+            out.push(
+                PathBuf::from(&dir)
+                    .join(ZCODE_CONFIG_SUBDIR)
+                    .join(ZCODE_PROVIDER_FILE),
+            );
+        }
+    }
+    if let Some(home) = home_dir() {
+        out.push(
+            home.join(".zcode")
+                .join(ZCODE_CONFIG_SUBDIR)
+                .join(ZCODE_PROVIDER_FILE),
+        );
+    }
+    out
 }
 
 /// DeepSeek Harness：$DSH_HOME/profiles/desktop/cordis.patch.yml → ~/.dsh/…。

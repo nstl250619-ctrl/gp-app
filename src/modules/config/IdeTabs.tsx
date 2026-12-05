@@ -8,9 +8,10 @@ import codexIcon from '@/assets/tools/codex.png';
 import claudeIcon from '@/assets/tools/claude.png';
 import openclawIcon from '@/assets/tools/openclaw.png';
 import hermesIcon from '@/assets/tools/hermes.png';
+import zcodeIcon from '@/assets/tools/zcode.png';
 
-export type TabKey = 'workbuddy' | 'codebuddy' | 'dsh' | 'codex' | 'claude' | 'openclaw' | 'hermes';
-export const TABS: TabKey[] = ['workbuddy', 'codebuddy', 'dsh', 'codex', 'claude', 'openclaw', 'hermes'];
+export type TabKey = 'workbuddy' | 'codebuddy' | 'dsh' | 'codex' | 'claude' | 'openclaw' | 'hermes' | 'zcode';
+export const TABS: TabKey[] = ['workbuddy', 'codebuddy', 'dsh', 'codex', 'claude', 'openclaw', 'hermes', 'zcode'];
 export const WRITABLE = new Set<TabKey>(TABS);
 export const SINGLE_MODEL = new Set<TabKey>(['codex', 'claude']);
 
@@ -22,6 +23,7 @@ const ICONS: Record<TabKey, string> = {
   claude: claudeIcon,
   openclaw: openclawIcon,
   hermes: hermesIcon,
+  zcode: zcodeIcon,
 };
 
 // 名称文案：i18n 门禁行数限制，DSH 名放在 zhExtra.configExtra，其余在 index.ts config 段。
@@ -33,6 +35,7 @@ const NAME_KEYS: Record<TabKey, string> = {
   claude: 'config.tabClaude',
   openclaw: 'config.tabOpenclaw',
   hermes: 'config.tabHermes',
+  zcode: 'config.tabZcode',
 };
 
 interface Props {

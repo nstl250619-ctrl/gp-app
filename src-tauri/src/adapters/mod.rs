@@ -10,6 +10,7 @@ pub mod models_template;
 pub mod openclaw;
 pub mod types;
 pub mod workbuddy;
+pub mod zcode;
 
 use std::path::Path;
 
@@ -42,6 +43,7 @@ pub fn all_adapters() -> Vec<Box<dyn ConfigAdapter>> {
         Box::new(claude::ClaudeAdapter::new()),
         Box::new(openclaw::OpenClawAdapter::new()),
         Box::new(hermes::HermesAdapter::new()),
+        Box::new(zcode::ZCodeAdapter::new()),
     ]
 }
 
