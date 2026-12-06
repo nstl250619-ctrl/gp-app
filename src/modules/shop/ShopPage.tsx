@@ -12,19 +12,13 @@ import RechargeModal from './RechargeModal';
 // 静态可购商品卡：key 为网关下单的稳定标识；price 仅作展示，购买成功后按成交价校准。
 // goodsId 对应商城商品（点击卡片跳转商城详情页 /mall/{goodsId}，SSO 自动登录）。
 const STATIC_GOODS = [
-  { key: 'daily', goodsId: 9, titleKey: 'mall.dailyTitle', price: '0.29', featKey: 'mall.feat9', recommend: false },
-  { key: 'weekly', goodsId: 7, titleKey: 'mall.weeklyTitle', price: '0.29', featKey: 'mall.feat7', recommend: false },
-  { key: 'monthly', goodsId: 8, titleKey: 'mall.monthlyTitle', price: '1.42', featKey: 'mall.feat8', recommend: true },
+  { key: 'daily', goodsId: 9, titleKey: 'mall.dailyTitle', price: '0.30', usage: '0.5', featKey: 'mall.feat9', recommend: false },
+  { key: 'weekly', goodsId: 7, titleKey: 'mall.weeklyTitle', price: '1.42', usage: '3', featKey: 'mall.feat7', recommend: false },
+  { key: 'monthly', goodsId: 8, titleKey: 'mall.monthlyTitle', price: '2.85', usage: '7', featKey: 'mall.feat8', recommend: true },
 ] as const;
 
-// 人民币参考价：硬编码 1 USD = 7 CNY，仅用于展示（不参与下单/结算）
-const USD_TO_CNY = 7;
-
-function cnyRef(usd: string | number): string {
-  const raw = typeof usd === 'number' ? usd : Number.parseFloat(String(usd).replace(/[^\d.]/g, ''));
-  if (!Number.isFinite(raw)) return '';
-  return `≈ ¥${(raw * USD_TO_CNY).toFixed(2)}`;
-}
+// 尝鲜卡不在站内下单（只做引流），额度单独常量
+const TRIAL_USAGE = '0.5';
 
 // 自动激活的订阅套餐 id → 一键购买成功文案 key
 const BUY_PLAN_LABEL: Record<number, string> = {
@@ -92,7 +86,9 @@ export default function ShopPage(_props: PageProps) {
       // 一键购买：网关已就地核销 + 自动订阅 → 直接显示订阅激活结果
       const planLabel = r.planId ? BUY_PLAN_LABEL[r.planId] : null;
       if (r.redeemed && planLabel) {
-        setBuyMsg({ ok: true, text: t(planLabel), code: r.deliveryText });
+        // 棰濆害鐢ㄥ悗绔洖浼犲€煎姩鎬佹嫾锛岄伩鍏嶆枃妗堥噷鍐欐鐨勯噾棰?绉垎涓庡悗鍙伴厤缃涓嶄笂
+        const granted = r.grantedUsd > 0 ? ` 路 ${t('mall.grantedPrefix')} $${r.grantedUsd.toFixed(2)}` : '';
+        setBuyMsg({ ok: true, text: `${t(planLabel)}${granted}`, code: r.deliveryText });
       } else if (r.redeemed) {
         setBuyMsg({ ok: true, text: `${t('mall.buyRedeemed')}（+$${r.grantedUsd.toFixed(2)}）`, code: r.deliveryText });
       } else {
@@ -161,7 +157,7 @@ export default function ShopPage(_props: PageProps) {
               <div className="pcard__rw">
                 <span className="pcard__pr">
                   ${prices[g.key] ?? g.price}
-                  <span className="pcard__cny">{cnyRef(prices[g.key] ?? g.price)}</span>
+                  <span className="pcard__cny">{`${t('mall.usagePrefix')} $${g.usage}`}</span>
                 </span>
                 <button
                   type="button"
@@ -186,7 +182,7 @@ export default function ShopPage(_props: PageProps) {
             <div className="pcard__rw">
               <span className="pcard__pr">
                 {t('mall.trialPrice')}
-                <span className="pcard__cny">{cnyRef(t('mall.trialPrice'))}</span>
+                <span className="pcard__cny">{`${t('mall.usagePrefix')} $${TRIAL_USAGE}`}</span>
               </span>
               <span className="muted small" style={{ marginLeft: 'auto' }}>{t('mall.trialCta')}</span>
             </div>

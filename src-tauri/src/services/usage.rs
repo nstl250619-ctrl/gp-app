@@ -127,10 +127,10 @@ pub async fn redemption_records() -> AppResult<Vec<RedemptionRecord>> {
     // 走网关 /api/user/redemptions（type=1 日志代理）
     let items = shop::gateway_redemptions().await?;
     let mut out = Vec::new();
-    // 仅保留兑换码核销日志（「通过兑换码充值 ＄X ...」）。
+    // 仅保留兑换码核销日志（「通过兑换码充值 ＄X ...」/「Topped up ＄X with a redemption code」）。
     // type=1 还包含「使用余额购买订阅成功」等扣费日志（content 无 ＄ 金额模式，
     // 解析为 None 会显示成空「+」），业务上不属于兑换记录，过滤掉。
-    for l in items.into_iter().filter(|l| l.content.contains("兑换码")) {
+    for l in items.into_iter().filter(|l| is_redeem_log(&l.content)) {
         let amount_usd = parse_amount_usd(&l.content);
         out.push(RedemptionRecord {
             created_at: l.created_at,
@@ -155,6 +155,14 @@ fn parse_amount_usd(content: &str) -> Option<f64> {
         }
     }
     None
+}
+
+/// 兑换码核销日志的识别。
+/// new-api 的文案随版本切换过语言：早期中文「通过兑换码充值 ＄X」，
+/// 现为英文「Topped up ＄X with a redemption code」。只认中文会让新日志
+/// 全部被过滤掉，页面记录停在很久以前（用户表现为「兑换了但记录不更新」）。
+fn is_redeem_log(content: &str) -> bool {
+    content.contains("兑换码") || content.to_ascii_lowercase().contains("redemption code")
 }
 
 
@@ -255,3 +263,35 @@ fn chrono_like_day(ts: i64) -> String {
     format!("{}/{}", month, day)
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 中英文兑换日志都要认得：只认中文会让新日志全被过滤（记录停在旧数据）。
+    #[test]
+    fn redeem_log_matches_both_languages() {
+        assert!(is_redeem_log("通过兑换码充值 ＄1.42，兑换码 ID 429"));
+        assert!(is_redeem_log("Topped up ＄1.420000 with a redemption code, code ID 429"));
+        // 大小写不敏感
+        assert!(is_redeem_log("Topped up ＄1.42 with a Redemption Code"));
+    }
+
+    /// 订阅购买、普通消费日志不属于兑换记录，必须排除。
+    #[test]
+    fn non_redeem_logs_are_filtered_out() {
+        assert!(!is_redeem_log(
+            "Subscription purchased with balance, plan: 周卡版--9.9元抵20元, payment amount: 1.42"
+        ));
+        assert!(!is_redeem_log("模型调用扣费"));
+        assert!(!is_redeem_log(""));
+    }
+
+    /// 金额解析：全角/半角符号、多位小数、无金额文本。
+    #[test]
+    fn parse_amount_handles_both_signs() {
+        assert_eq!(parse_amount_usd("Topped up ＄1.420000 with a redemption code"), Some(1.42));
+        assert_eq!(parse_amount_usd("通过兑换码充值 $0.290000"), Some(0.29));
+        assert_eq!(parse_amount_usd("no money here"), None);
+    }
+}
