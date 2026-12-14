@@ -51,6 +51,13 @@ pub fn require_api_key() -> AppResult<String> {
     opt(config::CREDENTIAL_ACCOUNT_API_KEY).ok_or_else(|| AppError::Other("请先完成一键配置".into()))
 }
 
+/// 当前使用密钥的明文（配置页「显示/复制」用）。
+/// 直接读钥匙串，不依赖安装预览：未选模型或工具路径未定位时预览为空，密钥仍需可查看。
+pub fn reveal_key(dsh: bool) -> AppResult<String> {
+    let entry = if dsh { config::CREDENTIAL_DSH_API_KEY } else { config::CREDENTIAL_ACCOUNT_API_KEY };
+    opt(entry).ok_or_else(|| AppError::Other("请先完成一键配置".into()))
+}
+
 /// 登录：走网关（Shop 网关登录，云端同步建立 new-api 会话）。
 pub async fn login(identifier: String, password: String) -> AppResult<AccountStatus> {
     let identifier = identifier.trim().to_string();

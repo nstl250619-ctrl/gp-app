@@ -116,6 +116,7 @@ pub fn run() {
             commands::account::account_reset_password,
             commands::account::account_list_keys,
             commands::account::account_select_key,
+            commands::account::account_reveal_key,
             commands::account::account_link_status,
             commands::usage::usage_get_quota,
             commands::usage::usage_topups,

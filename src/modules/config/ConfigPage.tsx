@@ -68,6 +68,20 @@ export default function ConfigPage({ onNavigate }: PageProps) {
   // 密钥选择（account_list_keys/account_select_key）+ 显示开关
   const [keys, setKeys] = useState<KeyItem[]>([]);
   const [showKey, setShowKey] = useState(false);
+  // 当前密钥明文：直接取自钥匙串，不依赖安装预览（未选模型/工具路径未定位时预览为空）。
+  // 缓存按工具卡区分：DSH 卡展示专属密钥，其他卡展示选中的通用密钥。
+  const [revealed, setRevealed] = useState<{ tab: TabKey; key: string } | null>(null);
+  const revealedKey = revealed?.tab === tab ? revealed.key : null;
+  const fetchRevealedKey = useCallback(async (dsh: boolean) => {
+    try {
+      const k = await invokeCommand<string>('account.revealKey', { dsh });
+      setRevealed({ tab, key: k });
+      return k;
+    } catch {
+      setRevealed(null);
+      return null;
+    }
+  }, [tab]);
 
   const isSingle = SINGLE_MODEL.has(tab);
   // DSH 专属分组：DSH 卡锁定使用专属 key（不可切换），其他卡用通用 key。
@@ -346,8 +360,19 @@ export default function ConfigPage({ onNavigate }: PageProps) {
   const maskKey = (k: string) => (k.length > 12 ? `${k.slice(0, 4)}••••••${k.slice(-4)}` : '••••••');
 
   const copyKey = async () => {
-    if (!plan?.keyAfter) return;
-    await navigator.clipboard.writeText(plan.keyAfter);
+    const k = revealedKey ?? (await fetchRevealedKey(isDsh)) ?? plan?.keyAfter;
+    if (!k) return;
+    await navigator.clipboard.writeText(k);
+  };
+
+  const toggleShowKey = () => {
+    if (showKey) {
+      setShowKey(false);
+      setRevealed(null);
+      return;
+    }
+    setShowKey(true);
+    void fetchRevealedKey(isDsh);
   };
 
   const pickKey = async (tokenId: number) => {
@@ -355,6 +380,7 @@ export default function ConfigPage({ onNavigate }: PageProps) {
       await invokeCommand('account.select_key', { tokenId });
       const ks = await invokeCommand<KeyItem[]>('account.list_keys', {});
       setKeys(ks);
+      setRevealed(null);
       setShowKey(false);
       loadPlan(selectedRef.current); // 当前 key 已切换，重新计算 plan
     } catch (e) {
@@ -415,7 +441,7 @@ export default function ConfigPage({ onNavigate }: PageProps) {
             >
               {isDsh ? (
                 dshKey ? (
-                  <option value={dshKey.tokenId}>{showKey && plan ? plan.keyAfter : dshKey.name}</option>
+                  <option value={dshKey.tokenId}>{showKey ? (revealedKey ?? plan?.keyAfter ?? dshKey.name) : dshKey.name}</option>
                 ) : (
                   <option value="">—</option>
                 )
@@ -426,13 +452,13 @@ export default function ConfigPage({ onNavigate }: PageProps) {
                   )}
                   {keys.map((k) => (
                     <option key={k.tokenId} value={k.tokenId}>
-                      {k.selected && showKey && plan ? plan.keyAfter : k.name}
+                      {k.selected && showKey ? (revealedKey ?? plan?.keyAfter ?? k.name) : k.name}
                     </option>
                   ))}
                 </>
               )}
             </select>
-            <button type="button" className="icon-btn" title={showKey ? t('config.keyHide') : t('config.keyShow')} onClick={() => setShowKey((v) => !v)}>
+            <button type="button" className="icon-btn" title={showKey ? t('config.keyHide') : t('config.keyShow')} onClick={toggleShowKey}>
               {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
             <button type="button" className="icon-btn" title={t('common.copy')} onClick={() => void copyKey()}>

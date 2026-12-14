@@ -65,6 +65,12 @@ pub async fn account_select_key(token_id: i64) -> CommandResult<SetupKeyResult> 
     respond(services::account::select_key(token_id).await)
 }
 
+/// 当前使用密钥的明文（配置页「显示/复制」用）。dsh=true 取 DSH 专属密钥。
+#[tauri::command]
+pub fn account_reveal_key(dsh: Option<bool>) -> CommandResult<String> {
+    respond(services::account::reveal_key(dsh.unwrap_or(false)))
+}
+
 /// 三端联通状态（本机 × new-api × Shop）。
 #[tauri::command]
 pub async fn account_link_status() -> CommandResult<LinkStatus> {
